@@ -50,10 +50,11 @@ test-job:
     - python3.12 -m venv venv
     - source venv/bin/activate
     - pip install --upgrade pip
-    - pip install -r requirements.txt
-    - pip install swagger-coverage-tool
+    - pip install -r requirements-test.txt
     - mkdir -p allure-results
     - cp -r $ALLURE_HISTORY_DIR/* allure-results/ 2>/dev/null || true
+    - python -m ruff check .
+    - python -m pytest -m "unit" --alluredir=./allure-results
     - python -m pytest -m "regression" --alluredir=./allure-results
   after_script:
     - docker compose -f docker-compose.yaml down -v

@@ -1,0 +1,8 @@
+-r requirements.txt
+allure-pytest==2.16.0
+jsonschema==4.26.0
+pytest==9.1.1
+pytest-order==1.5.0
+pytest-timeout==2.4.0
+ruff==0.17.6
+swagger-coverage-tool==0.33.0

@@ -6,6 +6,81 @@ on:
     branches: [ main ]
 
 jobs:
+  lint-and-unit:
+    runs-on: self-hosted
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python virtual environment
+        run: |
+          python3.12 -m venv venv
+          source venv/bin/activate
+          python --version
+          pip install --upgrade pip
+
+      - name: Install Python dependencies
+        run: |
+          source venv/bin/activate
+          pip install -r requirements-test.txt
+
+      - name: Lint
+        run: |
+          source venv/bin/activate
+          ruff check .
+
+      - name: Run unit tests
+        run: |
+          source venv/bin/activate
+          pytest -m unit
+
+  isolation-tests:
+    runs-on: self-hosted
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Build base Docker image
+        run: docker build -f Dockerfile.base -t base-service .
+
+      - name: Start gateway and mock services
+        run: docker compose -f docker-compose.ci.yaml up -d --build
+
+      - name: Wait for services
+        run: sleep 10
+
+      - name: Set up Python virtual environment
+        run: |
+          python3.12 -m venv venv
+          source venv/bin/activate
+          python --version
+          pip install --upgrade pip
+
+      - name: Install Python dependencies
+        run: |
+          source venv/bin/activate
+          pip install -r requirements-test.txt
+
+      - name: Run isolation tests
+        run: |
+          source venv/bin/activate
+          pytest -m isolation --alluredir=./allure-results-isolation
+
+      - name: Stop test services
+        if: always()
+        run: docker compose -f docker-compose.ci.yaml down -v
+
+      - name: Upload isolation Allure results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: allure-results-isolation
+          path: allure-results-isolation
+
   run-tests:
     runs-on: self-hosted
     timeout-minutes: 30
@@ -33,7 +108,7 @@ jobs:
       - name: Install Python dependencies
         run: |
           source venv/bin/activate
-          pip install -r requirements.txt
+          pip install -r requirements-test.txt
 
       - name: Run regression tests and generate Allure report
         run: |
@@ -111,7 +186,7 @@ jobs:
             echo "No previous history found, creating fresh report."
           fi
 
-          if [ -d "allure-results" ] && [ "$(ls -A allure-results)" ]; then
+          if [ -d "allure-results" ] && [ -n "$(ls -A allure-results)" ]; then
             allure generate allure-results -o "$NEW_REPORT_DIR" --clean
           else
             echo "No test results found, creating empty report."

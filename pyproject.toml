@@ -1,0 +1,26 @@
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+exclude = [
+    ".venv",
+    "protos/gen",
+    "migrations",
+    "allure-results",
+    "allure-report",
+]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+ignore = [
+    # Long lines are common in generated/contract-heavy code.
+    "E501",
+    # Pytest fixtures are frequently shadowed by test method arguments.
+    "F811",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Re-exports are intentional in package initializers.
+"__init__.py" = ["F401"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["libs", "services", "contracts", "tests", "config"]
