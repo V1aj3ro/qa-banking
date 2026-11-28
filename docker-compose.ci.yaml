@@ -1,5 +1,3 @@
-version: '3.9'
-
 x-base-service: &base-service
   image: base-service
   volumes:
@@ -13,6 +11,13 @@ x-python-service: &python-service
   entrypoint: [ "python", "-u", "-m" ]
 
 services:
+  # redis is used by the gateway to cache generated documents
+  redis:
+    image: redis:7-alpine
+    ports: [ "6379:6379" ]
+    command: [ "redis-server", "--requirepass", "redisadmin" ]
+    container_name: "redis"
+
   # mock-service
   http-mock:
     <<: *python-service
@@ -31,10 +36,12 @@ services:
     <<: *python-service
     ports: [ "8003:8003" ]
     command: "services.gateway.server.http"
+    depends_on: [ "redis", "http-mock", "grpc-mock" ]
     container_name: "http-gateway"
 
   grpc-gateway:
     <<: *python-service
     ports: [ "9003:9003" ]
     command: "services.gateway.server.grpc"
+    depends_on: [ "redis", "http-mock", "grpc-mock" ]
     container_name: "grpc-gateway"

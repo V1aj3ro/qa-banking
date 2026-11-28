@@ -1,4 +1,5 @@
 pytest_plugins = (
+    "tests.fixtures.context",
     "tests.fixtures.http.gateway.accounts.fixtures",
     "tests.fixtures.http.gateway.operations.fixtures",
     "tests.fixtures.http.gateway.cards.fixtures",

@@ -1,0 +1,12 @@
+{
+  "operation": {
+    "id": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+    "type": "PURCHASE",
+    "status": "COMPLETED",
+    "amount": -99.99,
+    "cardId": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+    "category": "supermarkets",
+    "createdAt": "2026-02-20T12:30:00.000Z",
+    "accountId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+  }
+}

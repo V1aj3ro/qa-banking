@@ -1,0 +1,6 @@
+{
+  "receipt": {
+    "url": "http://localhost:3000/receipt/debit-card-top-up.pdf",
+    "document": "ZGViaXQtY2FyZC1yZWNlaXB0"
+  }
+}

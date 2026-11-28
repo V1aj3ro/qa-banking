@@ -6,6 +6,7 @@ import grpc
 import grpc.experimental.gevent as grpc_gevent
 
 from libs.config.grpc import GRPCClientConfig
+from libs.context.grpc import GRPCRequestContextClientInterceptor
 from libs.grpc.client.interceptors.logger_interceptor import GRPCLoggerInterceptor
 from libs.grpc.client.interceptors.retries_interceptor import GRPCRetriesInterceptor
 from libs.grpc.client.interceptors.timeout_interceptor import GRPCTimeoutInterceptor
@@ -31,6 +32,7 @@ class GRPCClient:
 
     def __init__(self, config: GRPCClientConfig, logger: Logger):
         interceptors = [
+            GRPCRequestContextClientInterceptor(),
             GRPCLoggerInterceptor(logger=logger),
             GRPCTimeoutInterceptor(timeout=config.timeout),
             GRPCRetriesInterceptor(codes=self.retry_codes, retries=config.retries, logger=logger)

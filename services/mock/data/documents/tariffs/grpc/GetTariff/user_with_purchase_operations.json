@@ -1,0 +1,6 @@
+{
+  "tariff": {
+    "url": "http://localhost:3000/tariff/credit-card.pdf",
+    "document": "Y3JlZGl0LWNhcmQtdGFyaWZm"
+  }
+}

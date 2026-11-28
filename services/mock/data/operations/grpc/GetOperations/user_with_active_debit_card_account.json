@@ -1,0 +1,14 @@
+{
+  "operations": [
+    {
+      "id": "44444444-4444-4444-8444-444444444444",
+      "type": "OPERATION_TYPE_TOP_UP",
+      "status": "OPERATION_STATUS_COMPLETED",
+      "amount": 250.0,
+      "cardId": "33333333-3333-4333-8333-333333333333",
+      "category": "money_in",
+      "createdAt": "2026-01-15T10:00:00.000Z",
+      "accountId": "22222222-2222-4222-8222-222222222222"
+    }
+  ]
+}

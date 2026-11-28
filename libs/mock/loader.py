@@ -9,6 +9,8 @@ from google.protobuf.json_format import Parse
 from google.protobuf.message import Message
 from pydantic import BaseModel
 
+from libs.context.base import get_request_context
+
 # Типы для HTTP и GRPC моделей
 HTTPModelT = TypeVar("HTTPModelT", bound=BaseModel)
 GRPCModelT = TypeVar("GRPCModelT", bound=Message)
@@ -30,6 +32,28 @@ class MockLoader:
         self.root = root
         self.logger = logger
 
+    def resolve_scenario_file(self, protocol: Literal['http', 'grpc'], file: str) -> str:
+        """Return a scenario-specific mock file when one is available.
+
+        The test suite sends ``x-test-scenario`` through the gateway. If a
+        ``<scenario>.json`` file exists next to the default mock, it is used
+        instead of ``default.json``. This keeps every test scenario isolated
+        without duplicating mock files that are not scenario-specific.
+        """
+
+        scenario = get_request_context().test_scenario
+        if not scenario or not file.endswith("default.json"):
+            return file
+
+        scenario_file = file.replace("default.json", f"{scenario}.json")
+        if (self.root / protocol / scenario_file).exists():
+            return scenario_file
+
+        self.logger.info(
+            f"Scenario mock not found: {scenario_file}. Falling back to {file}"
+        )
+        return file
+
     async def get_raw_data(self, protocol: Literal['http', 'grpc'], file: str) -> str:
         """
         Получает необработанные данные из файла мока по указанному протоколу.
@@ -39,6 +63,7 @@ class MockLoader:
         :return: Содержимое файла как строка
         :raises FileNotFoundError: если файл не найден
         """
+        file = self.resolve_scenario_file(protocol, file)
         mock_file = self.root / protocol / file
 
         if not mock_file.exists():

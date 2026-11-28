@@ -1,0 +1,9 @@
+{
+  "account": {
+    "id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    "type": "CREDIT_CARD",
+    "status": "ACTIVE",
+    "userId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    "balance": 25000.0
+  }
+}

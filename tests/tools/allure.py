@@ -10,6 +10,7 @@ class AllureTag(StrEnum):
     GATEWAY_SERVICE = "GATEWAY_SERVICE"
     POSITIVE = "POSITIVE"
     NEGATIVE = "NEGATIVE"
+    ISOLATION = "ISOLATION"
 
 
 class AllureStory(StrEnum):

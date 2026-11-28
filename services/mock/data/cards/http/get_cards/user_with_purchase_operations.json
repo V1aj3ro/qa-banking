@@ -1,0 +1,16 @@
+{
+  "cards": [
+    {
+      "id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+      "pin": "222",
+      "cvv": "222",
+      "type": "PHYSICAL",
+      "status": "ACTIVE",
+      "accountId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      "cardNumber": "2222222222222222",
+      "cardHolder": "Peter Purchase",
+      "expiryDate": "2030-02-28",
+      "paymentSystem": "MASTERCARD"
+    }
+  ]
+}

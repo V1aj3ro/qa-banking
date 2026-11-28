@@ -30,6 +30,19 @@ def assert_equal(actual: Any, expected: Any, name: str):
     )
 
 
+@allure.step("Check that {name} is approximately {expected}")
+def assert_almost_equal(actual: float, expected: float, name: str, places: int = 2):
+    """Compare floats that travelled through protobuf/JSON serialization."""
+
+    logger.info(f'Check that "{name}" is approximately {expected}')
+
+    assert round(actual, places) == round(expected, places), (
+        f'Incorrect value: "{name}". '
+        f'Expected value: "{expected}". '
+        f'Actual value: "{actual}". '
+    )
+
+
 @allure.step("Check that {name} equals is true")
 def assert_is_true(actual: Any, name: str):
     logger.info(f'Check that "{name}" equals is true')
@@ -37,6 +50,17 @@ def assert_is_true(actual: Any, name: str):
     assert actual, (
         f'Incorrect value: "{name}". '
         f'Expected true value but got: "{actual}". '
+    )
+
+
+@allure.step("Check that {name} contains {expected}")
+def assert_contains(actual: str, expected: str, name: str):
+    logger.info(f'Check that "{name}" contains "{expected}"')
+
+    assert expected in actual, (
+        f'Incorrect value: "{name}". '
+        f'Expected to contain: "{expected}". '
+        f'Actual value: "{actual}".'
     )
 
 

@@ -1,0 +1,24 @@
+{
+  "operations": [
+    {
+      "id": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+      "type": "OPERATION_TYPE_PURCHASE",
+      "status": "OPERATION_STATUS_COMPLETED",
+      "amount": -99.99,
+      "cardId": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+      "category": "supermarkets",
+      "createdAt": "2026-02-20T12:30:00.000Z",
+      "accountId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+    },
+    {
+      "id": "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+      "type": "OPERATION_TYPE_TOP_UP",
+      "status": "OPERATION_STATUS_COMPLETED",
+      "amount": 500.0,
+      "cardId": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+      "category": "money_in",
+      "createdAt": "2026-02-21T09:15:00.000Z",
+      "accountId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+    }
+  ]
+}

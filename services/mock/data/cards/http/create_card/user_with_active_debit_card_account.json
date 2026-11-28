@@ -1,0 +1,14 @@
+{
+  "card": {
+    "id": "33333333-3333-4333-8333-333333333333",
+    "pin": "111",
+    "cvv": "111",
+    "type": "VIRTUAL",
+    "status": "ACTIVE",
+    "accountId": "22222222-2222-4222-8222-222222222222",
+    "cardNumber": "1111111111111111",
+    "cardHolder": "Dana Debit",
+    "expiryDate": "2030-01-31",
+    "paymentSystem": "VISA"
+  }
+}

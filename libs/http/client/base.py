@@ -6,6 +6,7 @@ from fastapi import status
 from httpx import AsyncClient, Response, Timeout, Headers, URL, QueryParams
 
 from libs.config.http import HTTPClientConfig
+from libs.context.base import build_http_headers
 from libs.http.client.event_hooks.logger_event_hook import HTTPLoggerEventHook
 
 URLType = URL | str
@@ -48,6 +49,9 @@ class HTTPClient:
             headers: Optional[Headers] = None
     ) -> Response:
         response: Response | None = None
+        request_headers = build_http_headers()
+        if headers:
+            request_headers.update(dict(headers))
 
         attempt = 0
         while attempt < self.config.retries:
@@ -56,7 +60,7 @@ class HTTPClient:
                 url=url,
                 json=json,
                 params=params,
-                headers=headers
+                headers=request_headers or None
             )
             status_code = response.status_code
 
@@ -85,5 +89,10 @@ class HTTPClient:
             headers=headers
         )
 
-    async def post(self, url: URLType, json: Optional[Any] = None) -> Response:
-        return await self.send_with_retries("POST", url=url, json=json)
+    async def post(
+            self,
+            url: URLType,
+            json: Optional[Any] = None,
+            headers: Optional[Headers] = None
+    ) -> Response:
+        return await self.send_with_retries("POST", url=url, json=json, headers=headers)

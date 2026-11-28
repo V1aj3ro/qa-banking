@@ -1,0 +1,6 @@
+{
+  "receipt": {
+    "url": "http://localhost:3000/receipt/purchase.pdf",
+    "document": "cHVyY2hhc2UtcmVjZWlwdA=="
+  }
+}
