@@ -7,12 +7,10 @@ from tests.assertions.base import assert_status_code
 from tests.assertions.http.schema import validate_json_schema
 from tests.assertions.http.users import (
     assert_create_user_response,
-    assert_get_user_response,
-    assert_get_user_response_with_incorrect_user_id
+    assert_get_user_response
 )
 from tests.clients.http.gateway.users.client import UsersGatewayHTTPTestClient
 from tests.fixtures.http.gateway.users.schema import UserHTTPFixture
-from tests.schema.errors import ValidationErrorResponseSchema
 from tests.schema.users import CreateUserRequestTestSchema, CreateUserResponseTestSchema, GetUserResponseTestSchema
 from tests.tools.allure import AllureTag, AllureStory, AllureFeature, AllureEpic
 

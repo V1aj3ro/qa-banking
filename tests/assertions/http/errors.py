@@ -1,7 +1,7 @@
 import allure
 
 from tests.schema.errors import ValidationErrorSchema, ValidationErrorResponseSchema, InternalErrorResponseSchema
-from tests.assertions.base import assert_equal, assert_length
+from tests.assertions.base import assert_contains, assert_equal, assert_length
 from tests.tools.logger import get_test_logger
 
 logger = get_test_logger("ERRORS_ASSERTIONS")
@@ -39,3 +39,14 @@ def assert_internal_error_response(
     logger.info("Check internal error  response")
 
     assert_equal(actual.details, expected.details, "details")
+
+
+@allure.step("Check error detail contains {expected_substring}")
+def assert_error_detail_contains(
+        actual: InternalErrorResponseSchema,
+        expected_substring: str
+) -> None:
+    """Assert a domain error message without coupling to the exact wording."""
+
+    logger.info(f'Check error detail contains "{expected_substring}"')
+    assert_contains(actual.details, expected_substring, "error detail")

@@ -108,7 +108,7 @@ class OperationsGatewayHTTPTestClient(HTTPTestClient):
 
     def get_operations(self, query: GetOperationsQueryTestSchema) -> GetOperationsResponseTestSchema:
         response = self.get_operations_api(query)
-        return response.json()
+        return GetOperationsResponseTestSchema.model_validate_json(response.text)
 
     def get_operations_summary(self, query: GetOperationsSummaryQueryTestSchema) -> GetOperationsSummaryResponseTestSchema:
         response = self.get_operations_summary_api(query)
@@ -145,7 +145,7 @@ class OperationsGatewayHTTPTestClient(HTTPTestClient):
 
 def build_operations_gateway_http_test_client() -> OperationsGatewayHTTPTestClient:
     return OperationsGatewayHTTPTestClient(client=build_gateway_http_test_client(
-        logger=get_test_logger("USERS_GATEWAY_HTTP_TEST_CLIENT")
+        logger=get_test_logger("OPERATIONS_GATEWAY_HTTP_TEST_CLIENT")
         )
     )
 

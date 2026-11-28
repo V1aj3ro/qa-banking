@@ -1,8 +1,12 @@
-import time
+import uuid
 
 from faker import Faker
 from faker.providers.python import TEnum
 from google.protobuf.internal.enum_type_wrapper import EnumTypeWrapper
+
+# A fixed seed makes generated names, amounts and enum values reproducible.
+# Unique fields (email) still use uuid4 so repeated runs never collide.
+Faker.seed(20260101)
 
 
 class Fake:
@@ -16,7 +20,7 @@ class Fake:
         return self.faker.random_element(value.values())
 
     def email(self) -> str:
-        return f"{time.time()}.{self.faker.email()}"
+        return f"{uuid.uuid4().hex}.{self.faker.email()}"
 
     def category(self) -> str:
         return self.faker.random_element([

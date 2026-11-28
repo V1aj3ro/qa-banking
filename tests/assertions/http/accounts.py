@@ -2,7 +2,7 @@ import allure
 
 from tests.assertions.base import assert_equal, assert_length
 from tests.assertions.http.cards import assert_card
-from tests.assertions.http.errors import assert_validation_error_response
+from tests.assertions.http.validation import assert_uuid_parsing_error_response
 from tests.schema.accounts import (
     AccountTestSchema,
     GetAccountsResponseTestSchema,
@@ -15,7 +15,7 @@ from tests.schema.accounts import (
     OpenSavingsAccountRequestTestSchema,
     OpenDepositAccountRequestTestSchema
 )
-from tests.schema.errors import ValidationErrorResponseSchema, ValidationErrorSchema
+from tests.schema.errors import ValidationErrorResponseSchema
 from tests.tools.logger import get_test_logger
 from tests.types.accounts import AccountTestType
 
@@ -47,6 +47,7 @@ def assert_get_accounts_response(
     for index, account in enumerate(open_accounts_responses):
         assert_account(get_accounts_response.accounts[index], account)
 
+
 @allure.step("Check open deposit account response")
 def assert_open_deposit_account_response(
         open_deposit_account_response: OpenDepositAccountResponseTestSchema,
@@ -55,6 +56,7 @@ def assert_open_deposit_account_response(
     logger.info("Check open deposit account response")
 
     assert_equal(open_deposit_account_response.account.type, AccountTestType.DEPOSIT, "Account type")
+
 
 @allure.step("Check open savings account response")
 def assert_open_savings_account_response(
@@ -65,14 +67,16 @@ def assert_open_savings_account_response(
 
     assert_equal(open_savings_account_response.account.type, AccountTestType.SAVINGS, "Account type")
 
+
 @allure.step("Check open debit card account response")
 def assert_open_debit_card_account_response(
-    open_debit_card_account_response: OpenDebitCardAccountResponseTestSchema,
-    open_debit_card_account_request: OpenDebitCardAccountRequestTestSchema
+        open_debit_card_account_response: OpenDebitCardAccountResponseTestSchema,
+        open_debit_card_account_request: OpenDebitCardAccountRequestTestSchema
 ) -> None:
     logger.info("Check open debit card account response")
 
     assert_equal(open_debit_card_account_response.account.type, AccountTestType.DEBIT_CARD, "Account type")
+
 
 @allure.step("Check open credit card account response")
 def assert_open_credit_card_account_response(
@@ -87,41 +91,10 @@ def assert_open_credit_card_account_response(
 @allure.step("Check get accounts response with incorrect user id")
 def assert_get_accounts_response_with_incorrect_user_id(actual: ValidationErrorResponseSchema) -> None:
     logger.info("Check get accounts response with incorrect user id")
-    expected = ValidationErrorResponseSchema(
-        detail=[
-            ValidationErrorSchema(
-                type="uuid_parsing",
-                location=[
-                    "query",
-                    "userId"
-                ],
-                message="Input should be a valid UUID, invalid character: expected an optional prefix of `urn:uuid:` followed by [0-9a-fA-F-], found `i` at 1",
-                input="incorrect-user-id",
-                context={
-                    "error": "invalid character: expected an optional prefix of `urn:uuid:` followed by [0-9a-fA-F-], found `i` at 1"
-             },
-            )
-        ]
-    )
-    assert_validation_error_response(actual, expected)
+    assert_uuid_parsing_error_response(actual, [(["query", "userId"], "incorrect-user-id")])
+
 
 @allure.step("Check open account response with incorrect user id")
 def assert_open_account_response_with_incorrect_user_id(actual: ValidationErrorResponseSchema) -> None:
     logger.info("Check open account response with incorrect user id")
-    expected = ValidationErrorResponseSchema(
-        detail=[
-            ValidationErrorSchema(
-                type="uuid_parsing",
-                location=[
-                    "body",
-                    "userId"
-                ],
-                message="Input should be a valid UUID, invalid character: expected an optional prefix of `urn:uuid:` followed by [0-9a-fA-F-], found `i` at 1",
-                input="incorrect-user-id",
-                context={
-                    "error": "invalid character: expected an optional prefix of `urn:uuid:` followed by [0-9a-fA-F-], found `i` at 1"
-             },
-            )
-        ]
-    )
-    assert_validation_error_response(actual, expected)
+    assert_uuid_parsing_error_response(actual, [(["body", "userId"], "incorrect-user-id")])

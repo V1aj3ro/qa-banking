@@ -17,7 +17,6 @@ from tests.clients.http.gateway.operations.client import OperationsGatewayHTTPTe
 from tests.fixtures.http.gateway.accounts.schema import (
     DepositAccountHTTPFixture,
 )
-from tests.fixtures.http.gateway.cards.fixtures import function_virtual_http_card
 from tests.fixtures.http.gateway.cards.schema import VirtualCardHTTPFixture
 from tests.schema.errors import ValidationErrorResponseSchema
 from tests.schema.operations import (

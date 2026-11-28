@@ -1,9 +1,7 @@
-from datetime import date
 
 from pydantic import BaseModel, Field, ConfigDict
 from pydantic.alias_generators import to_camel
 
-from tests.tools.fakers import fake
 from tests.types.operations import OperationTestType, OperationTestStatus
 
 
@@ -81,8 +79,10 @@ class MakeOperationRequestTestSchema(BaseModel):
         validate_by_name=True
     )
 
-    status: OperationTestStatus = Field(default_factory=lambda: fake.enum(OperationTestStatus))
-    amount: float = Field(default_factory=fake.amount)
+    # A completed operation is the only status that produces a receipt and
+    # updates the account balance, so it is the meaningful default for tests.
+    status: OperationTestStatus = Field(default=OperationTestStatus.COMPLETED)
+    amount: float = Field(default=100.0, gt=0)
     card_id: str
     account_id: str
 
@@ -120,7 +120,7 @@ class MakeTransferOperationResponseTestSchema(BaseModel):
 
 
 class MakePurchaseOperationRequestTestSchema(MakeOperationRequestTestSchema):
-    category: str = Field(default_factory=fake.category)
+    category: str = Field(default="supermarkets")
 
 
 class MakePurchaseOperationResponseTestSchema(BaseModel):

@@ -3,7 +3,6 @@ import pytest
 
 from contracts.services.gateway.cards.rpc_issue_physical_card_pb2 import IssuePhysicalCardRequest
 from contracts.services.gateway.cards.rpc_issue_virtual_card_pb2 import IssueVirtualCardRequest
-from tests.assertions.base import assert_status_code
 from tests.assertions.grpc.cards import assert_issue_virtual_card_response, assert_issue_physical_card_response
 from tests.clients.grpc.gateway.cards.client import CardsGatewayGRPCTestClient
 from tests.fixtures.grpc.gateway.accounts.schema import DebitCardAccountGRPCFixture

@@ -1,6 +1,7 @@
 import pytest
 
 from contracts.services.gateway.operations.rpc_make_fee_operation_pb2 import MakeFeeOperationRequest
+from tests.assertions.base import assert_is_true
 from tests.clients.grpc.gateway.operations.client import (
     OperationsGatewayGRPCTestClient,
     build_operations_gateway_grpc_test_client
@@ -11,7 +12,10 @@ from tests.fixtures.grpc.gateway.operations.schema import FeeOperationGRPCFixtur
 
 @pytest.fixture
 def operations_gateway_grpc_test_client() -> OperationsGatewayGRPCTestClient:
-    return build_operations_gateway_grpc_test_client()
+    client = build_operations_gateway_grpc_test_client()
+    yield client
+    client.close()
+
 
 @pytest.fixture
 def function_fee_grpc_operation(
@@ -26,4 +30,7 @@ def function_fee_grpc_operation(
         account_id=str(request.account_id),
         card_id=str(request.card_id)
     )
+
+    assert_is_true(bool(response.operation.id), "operation id")
+
     return FeeOperationGRPCFixture(request=request, response=response)

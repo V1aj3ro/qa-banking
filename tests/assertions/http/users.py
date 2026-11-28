@@ -1,8 +1,8 @@
 import allure
 
 from tests.assertions.base import assert_equal
-from tests.assertions.http.errors import assert_validation_error_response
-from tests.schema.errors import ValidationErrorSchema, ValidationErrorResponseSchema
+from tests.assertions.http.validation import assert_uuid_parsing_error_response
+from tests.schema.errors import ValidationErrorResponseSchema
 from tests.schema.users import (
     UserTestSchema,
     CreateUserRequestTestSchema,
@@ -12,6 +12,7 @@ from tests.schema.users import (
 from tests.tools.logger import get_test_logger
 
 logger = get_test_logger("USERS_GATEWAY_ASSERTIONS")
+
 
 @allure.step("Check user")
 def assert_user(actual: UserTestSchema, expected: UserTestSchema) -> None:
@@ -24,6 +25,7 @@ def assert_user(actual: UserTestSchema, expected: UserTestSchema) -> None:
     assert_equal(actual.first_name, expected.first_name, "first_name")
     assert_equal(actual.last_name, expected.last_name, "last_name")
 
+
 @allure.step("Check create user response")
 def assert_create_user_response(request: CreateUserRequestTestSchema, response: CreateUserResponseTestSchema) -> None:
     logger.info("Check create user response")
@@ -34,6 +36,7 @@ def assert_create_user_response(request: CreateUserRequestTestSchema, response: 
     assert_equal(request.first_name, response.user.first_name, "first_name")
     assert_equal(request.last_name, response.user.last_name, "last_name")
 
+
 @allure.step("Check get user response")
 def assert_get_user_response(
         get_user_response: GetUserResponseTestSchema,
@@ -43,23 +46,8 @@ def assert_get_user_response(
 
     assert_user(get_user_response.user, create_user_response.user)
 
+
 @allure.step("Check get user response with incorrect user id")
 def assert_get_user_response_with_incorrect_user_id(actual: ValidationErrorResponseSchema) -> None:
     logger.info("Check get user response with incorrect user id")
-    expected = ValidationErrorResponseSchema(
-        detail=[
-            ValidationErrorSchema(
-                type="uuid_parsing",
-                location=[
-                    "path",
-                    "user_id"
-                ],
-                message="Input should be a valid UUID, invalid character: expected an optional prefix of `urn:uuid:` followed by [0-9a-fA-F-], found `i` at 1",
-                input="incorrect-user-id",
-                context={
-                    "error": "invalid character: expected an optional prefix of `urn:uuid:` followed by [0-9a-fA-F-], found `i` at 1"
-                },
-            )
-        ]
-    )
-    assert_validation_error_response(actual, expected)
+    assert_uuid_parsing_error_response(actual, [(["path", "user_id"], "incorrect-user-id")])

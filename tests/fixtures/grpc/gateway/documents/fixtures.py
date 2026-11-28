@@ -8,6 +8,6 @@ from tests.clients.grpc.gateway.documents.client import (
 
 @pytest.fixture
 def documents_gateway_grpc_test_client() -> DocumentsGatewayGRPCTestClient:
-    return build_documents_gateway_grpc_test_client()
-
-
+    client = build_documents_gateway_grpc_test_client()
+    yield client
+    client.close()

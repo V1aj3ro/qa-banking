@@ -1,12 +1,13 @@
 import allure
 
-from tests.assertions.base import assert_equal, assert_length
-from tests.assertions.http.errors import assert_validation_error_response
-from tests.schema.errors import ValidationErrorResponseSchema, ValidationErrorSchema
+from tests.assertions.base import assert_equal, assert_is_true, assert_length
+from tests.assertions.http.validation import assert_uuid_parsing_error_response
+from tests.schema.errors import ValidationErrorResponseSchema
 from tests.schema.operations import (
     OperationTestSchema,
     GetOperationsResponseTestSchema,
     GetOperationResponseTestSchema,
+    GetOperationReceiptResponseTestSchema,
     MakeFeeOperationRequestTestSchema,
     MakeFeeOperationResponseTestSchema,
     MakeTopUpOperationResponseTestSchema,
@@ -27,6 +28,7 @@ from tests.types.operations import OperationTestType
 
 logger = get_test_logger("OPERATIONS_GATEWAY_ASSERTIONS")
 
+
 @allure.step("Check operation")
 def assert_operation(actual: OperationTestSchema, expected: OperationTestSchema) -> None:
     logger.info("Check operation")
@@ -40,6 +42,7 @@ def assert_operation(actual: OperationTestSchema, expected: OperationTestSchema)
     assert_equal(actual.category, expected.category, "category")
     assert_equal(actual.created_at, expected.created_at, "created_at")
 
+
 @allure.step("Check get operations response")
 def assert_get_operations_response(
         get_operations_response: GetOperationsResponseTestSchema,
@@ -51,14 +54,27 @@ def assert_get_operations_response(
     for index, operation in enumerate(make_operations_responses):
         assert_operation(get_operations_response.operations[index], operation)
 
+
 @allure.step("Check get operation response")
 def assert_get_operation_response(
-    get_operation_response: GetOperationResponseTestSchema,
-    make_operation_response: OperationTestSchema
+        get_operation_response: GetOperationResponseTestSchema,
+        make_operation_response: OperationTestSchema
 ) -> None:
     logger.info("Check get operation response")
 
     assert_operation(get_operation_response.operation, make_operation_response)
+
+
+@allure.step("Check get operation receipt response")
+def assert_get_operation_receipt_response(
+        get_operation_receipt_response: GetOperationReceiptResponseTestSchema
+) -> None:
+    logger.info("Check get operation receipt response")
+
+    receipt = get_operation_receipt_response.receipt
+    assert_is_true(bool(str(receipt.url)), "receipt url")
+    assert_is_true(bool(receipt.document), "receipt document")
+
 
 @allure.step("Check make fee operation response")
 def assert_make_fee_operation_response(
@@ -73,6 +89,7 @@ def assert_make_fee_operation_response(
     assert_equal(response.operation.account_id, request.account_id, "account_id")
     assert_equal(response.operation.type, OperationTestType.FEE, "type")
 
+
 @allure.step("Check make cash withdrawal operation response")
 def assert_make_cash_withdrawal_operation_response(
         request: MakeCashWithdrawalOperationRequestTestSchema,
@@ -85,6 +102,7 @@ def assert_make_cash_withdrawal_operation_response(
     assert_equal(response.operation.card_id, request.card_id, "card_id")
     assert_equal(response.operation.account_id, request.account_id, "account_id")
     assert_equal(response.operation.type, OperationTestType.CASH_WITHDRAWAL, "type")
+
 
 @allure.step("Check make bill payment operation response")
 def assert_make_bill_payment_operation_response(
@@ -99,6 +117,7 @@ def assert_make_bill_payment_operation_response(
     assert_equal(response.operation.account_id, request.account_id, "account_id")
     assert_equal(response.operation.type, OperationTestType.BILL_PAYMENT, "type")
 
+
 @allure.step("Check make top up operation response")
 def assert_make_top_up_operation_response(
         request: MakeTopUpOperationRequestTestSchema,
@@ -111,6 +130,7 @@ def assert_make_top_up_operation_response(
     assert_equal(response.operation.card_id, request.card_id, "card_id")
     assert_equal(response.operation.account_id, request.account_id, "account_id")
     assert_equal(response.operation.type, OperationTestType.TOP_UP, "type")
+
 
 @allure.step("Check make cashback operation response")
 def assert_make_cashback_operation_response(
@@ -125,6 +145,7 @@ def assert_make_cashback_operation_response(
     assert_equal(response.operation.account_id, request.account_id, "account_id")
     assert_equal(response.operation.type, OperationTestType.CASHBACK, "type")
 
+
 @allure.step("Check make transfer operation response")
 def assert_make_transfer_operation_response(
         request: MakeTransferOperationRequestTestSchema,
@@ -137,6 +158,7 @@ def assert_make_transfer_operation_response(
     assert_equal(response.operation.card_id, request.card_id, "card_id")
     assert_equal(response.operation.account_id, request.account_id, "account_id")
     assert_equal(response.operation.type, OperationTestType.TRANSFER, "type")
+
 
 @allure.step("Check make purchase operation response")
 def assert_make_purchase_operation_response(
@@ -152,161 +174,52 @@ def assert_make_purchase_operation_response(
     assert_equal(response.operation.type, OperationTestType.PURCHASE, "type")
     assert_equal(response.operation.category, request.category, "category")
 
+
 @allure.step("Check get operations response with incorrect account id")
 def assert_get_operations_response_with_incorrect_account_id(actual: ValidationErrorResponseSchema) -> None:
     logger.info("Check get operations response with incorrect account id")
-    expected = ValidationErrorResponseSchema(
-        detail=[
-            ValidationErrorSchema(
-                type="uuid_parsing",
-                location=[
-                    "query",
-                    "accountId"
-                ],
-                message="Input should be a valid UUID, invalid character: expected an optional prefix of `urn:uuid:` followed by [0-9a-fA-F-], found `i` at 1",
-                input="incorrect-account-id",
-                context={
-                    "error": "invalid character: expected an optional prefix of `urn:uuid:` followed by [0-9a-fA-F-], found `i` at 1"
-                },
-            )
-        ]
-    )
-    assert_validation_error_response(actual, expected)
+    assert_uuid_parsing_error_response(actual, [(["query", "accountId"], "incorrect-account-id")])
+
 
 @allure.step("Check get operations summary response with incorrect account id")
 def assert_get_operations_summary_response_with_incorrect_account_id(actual: ValidationErrorResponseSchema) -> None:
     logger.info("Check get operations summary response with incorrect account id")
-    expected = ValidationErrorResponseSchema(
-        detail=[
-            ValidationErrorSchema(
-                type="uuid_parsing",
-                location=[
-                    "query",
-                    "accountId"
-                ],
-                message="Input should be a valid UUID, invalid character: expected an optional prefix of `urn:uuid:` followed by [0-9a-fA-F-], found `i` at 1",
-                input="incorrect-account-id",
-                context={
-                    "error": "invalid character: expected an optional prefix of `urn:uuid:` followed by [0-9a-fA-F-], found `i` at 1"
-                },
-            )
-        ]
-    )
-    assert_validation_error_response(actual, expected)
+    assert_uuid_parsing_error_response(actual, [(["query", "accountId"], "incorrect-account-id")])
+
 
 @allure.step("Check get operation receipt response with incorrect operation id")
 def assert_get_operation_receipt_response_with_incorrect_operation_id(actual: ValidationErrorResponseSchema) -> None:
     logger.info("Check get operation receipt response with incorrect operation id")
-    expected = ValidationErrorResponseSchema(
-        detail=[
-            ValidationErrorSchema(
-                type="uuid_parsing",
-                location=[
-                    "path",
-                    "operation_id"
-                ],
-                message="Input should be a valid UUID, invalid character: expected an optional prefix of `urn:uuid:` followed by [0-9a-fA-F-], found `i` at 1",
-                input="incorrect-operation-id",
-                context={
-                    "error": "invalid character: expected an optional prefix of `urn:uuid:` followed by [0-9a-fA-F-], found `i` at 1"
-                },
-            )
-        ]
-    )
-    assert_validation_error_response(actual, expected)
+    assert_uuid_parsing_error_response(actual, [(["path", "operation_id"], "incorrect-operation-id")])
+
 
 @allure.step("Check get operation response with incorrect operation id")
 def assert_get_operation_response_with_incorrect_operation_id(actual: ValidationErrorResponseSchema) -> None:
     logger.info("Check get operation response with incorrect operation id")
-    expected = ValidationErrorResponseSchema(
-        detail=[
-            ValidationErrorSchema(
-                type="uuid_parsing",
-                location=[
-                    "path",
-                    "operation_id"
-                ],
-                message="Input should be a valid UUID, invalid character: expected an optional prefix of `urn:uuid:` followed by [0-9a-fA-F-], found `i` at 1",
-                input="incorrect-operation-id",
-                context={
-                    "error": "invalid character: expected an optional prefix of `urn:uuid:` followed by [0-9a-fA-F-], found `i` at 1"
-                },
-            )
-        ]
-    )
-    assert_validation_error_response(actual, expected)
+    assert_uuid_parsing_error_response(actual, [(["path", "operation_id"], "incorrect-operation-id")])
+
 
 @allure.step("Check make operation response with incorrect card id")
 def assert_make_operation_response_with_incorrect_card_id(actual: ValidationErrorResponseSchema) -> None:
     logger.info("Check make operation response with incorrect card id")
-    expected = ValidationErrorResponseSchema(
-        detail=[
-            ValidationErrorSchema(
-                type="uuid_parsing",
-                location=[
-                    "body",
-                    "cardId"
-                ],
-                message="Input should be a valid UUID, invalid character: expected an optional prefix of `urn:uuid:` followed by [0-9a-fA-F-], found `i` at 1",
-                input="incorrect-card-id",
-                context={
-                    "error": "invalid character: expected an optional prefix of `urn:uuid:` followed by [0-9a-fA-F-], found `i` at 1"
-                },
-            )
-        ]
-    )
-    assert_validation_error_response(actual, expected)
+    assert_uuid_parsing_error_response(actual, [(["body", "cardId"], "incorrect-card-id")])
+
 
 @allure.step("Check make operation response with incorrect account id")
 def assert_make_operation_response_with_incorrect_account_id(actual: ValidationErrorResponseSchema) -> None:
     logger.info("Check make operation response with incorrect account id")
-    expected = ValidationErrorResponseSchema(
-        detail=[
-            ValidationErrorSchema(
-                type="uuid_parsing",
-                location=[
-                    "body",
-                    "accountId"
-                ],
-                message="Input should be a valid UUID, invalid character: expected an optional prefix of `urn:uuid:` followed by [0-9a-fA-F-], found `i` at 1",
-                input="incorrect-account-id",
-                context={
-                    "error": "invalid character: expected an optional prefix of `urn:uuid:` followed by [0-9a-fA-F-], found `i` at 1"
-                },
-            )
-        ]
-    )
-    assert_validation_error_response(actual, expected)
+    assert_uuid_parsing_error_response(actual, [(["body", "accountId"], "incorrect-account-id")])
+
 
 @allure.step("Check make operation response with incorrect card id and account id")
-def assert_make_operation_response_with_incorrect_card_id_and_account_id(actual: ValidationErrorResponseSchema) -> None:
+def assert_make_operation_response_with_incorrect_card_id_and_account_id(
+        actual: ValidationErrorResponseSchema
+) -> None:
     logger.info("Check make operation response with incorrect card id and account id")
-    expected = ValidationErrorResponseSchema(
-        detail=[
-            ValidationErrorSchema(
-                type="uuid_parsing",
-                location=[
-                    "body",
-                    "cardId"
-                ],
-                message="Input should be a valid UUID, invalid character: expected an optional prefix of `urn:uuid:` followed by [0-9a-fA-F-], found `i` at 1",
-                input="incorrect-card-id",
-                context={
-                    "error": "invalid character: expected an optional prefix of `urn:uuid:` followed by [0-9a-fA-F-], found `i` at 1"
-                },
-            ),
-            ValidationErrorSchema(
-                type="uuid_parsing",
-                location=[
-                    "body",
-                    "accountId"
-                ],
-                message="Input should be a valid UUID, invalid character: expected an optional prefix of `urn:uuid:` followed by [0-9a-fA-F-], found `i` at 1",
-                input="incorrect-account-id",
-                context={
-                    "error": "invalid character: expected an optional prefix of `urn:uuid:` followed by [0-9a-fA-F-], found `i` at 1"
-                },
-            )
+    assert_uuid_parsing_error_response(
+        actual,
+        [
+            (["body", "cardId"], "incorrect-card-id"),
+            (["body", "accountId"], "incorrect-account-id"),
         ]
     )
-    assert_validation_error_response(actual, expected)
