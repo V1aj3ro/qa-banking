@@ -1,11 +1,17 @@
 import allure
+import grpc
 import pytest
 
 from contracts.services.gateway.documents.rpc_get_contract_document_pb2 import GetContractDocumentRequest
 from contracts.services.gateway.documents.rpc_get_tariff_document_pb2 import GetTariffDocumentRequest
+from tests.assertions.grpc.documents import (
+    assert_contract_document_is_generated,
+    assert_tariff_document_is_generated,
+)
 from tests.clients.grpc.gateway.documents.client import DocumentsGatewayGRPCTestClient
 from tests.fixtures.grpc.gateway.accounts.schema import CreditCardAccountGRPCFixture
-from tests.tools.allure import AllureTag, AllureEpic, AllureFeature, AllureStory
+from tests.tools.allure import AllureEpic, AllureFeature, AllureStory, AllureTag
+from tests.tools.wait import wait_for_grpc_call
 
 
 @pytest.mark.gateway
@@ -25,8 +31,13 @@ class TestDocumentsGRPC:
             documents_gateway_grpc_test_client: DocumentsGatewayGRPCTestClient
     ):
         request = GetTariffDocumentRequest(account_id=function_credit_card_grpc_account.id)
-        response = documents_gateway_grpc_test_client.get_tariff_document_api(request)
+        response = wait_for_grpc_call(
+            lambda: documents_gateway_grpc_test_client.get_tariff_document_api(request),
+            retry_codes=(grpc.StatusCode.INTERNAL,),
+            description="tariff document",
+        )
 
+        assert_tariff_document_is_generated(response.tariff)
 
     @allure.story(AllureStory.GET_CONTRACT_DOCUMENT)
     @allure.title("[gRPC] Get contract document")
@@ -36,5 +47,10 @@ class TestDocumentsGRPC:
             documents_gateway_grpc_test_client: DocumentsGatewayGRPCTestClient
     ):
         request = GetContractDocumentRequest(account_id=function_credit_card_grpc_account.id)
+        response = wait_for_grpc_call(
+            lambda: documents_gateway_grpc_test_client.get_contract_document_api(request),
+            retry_codes=(grpc.StatusCode.INTERNAL,),
+            description="contract document",
+        )
 
-        response = documents_gateway_grpc_test_client.get_contract_document_api(request)
+        assert_contract_document_is_generated(response.contract)

@@ -1,7 +1,9 @@
 import allure
 
 from contracts.services.gateway.operations.rpc_get_operation_pb2 import GetOperationResponse
+from contracts.services.gateway.operations.rpc_get_operation_receipt_pb2 import GetOperationReceiptResponse
 from contracts.services.gateway.operations.rpc_get_operations_pb2 import GetOperationsResponse
+from contracts.services.gateway.operations.rpc_get_operations_summary_pb2 import GetOperationsSummaryResponse
 from contracts.services.gateway.operations.rpc_make_bill_payment_operation_pb2 import (
     MakeBillPaymentOperationRequest,
     MakeBillPaymentOperationResponse
@@ -31,9 +33,8 @@ from contracts.services.gateway.operations.rpc_make_transfer_operation_pb2 impor
     MakeTransferOperationResponse
 )
 from contracts.services.operations.operation_pb2 import Operation, OperationType
-from tests.assertions.base import assert_equal, assert_length
+from tests.assertions.base import assert_equal, assert_is_true, assert_length
 from tests.tools.logger import get_test_logger
-from tests.types.operations import OperationTestType
 
 logger = get_test_logger("OPERATIONS_GATEWAY_ASSERTIONS")
 
@@ -70,6 +71,29 @@ def assert_get_operation_response(
     logger.info("Check get operation response")
 
     assert_operation(get_operation_response.operation, make_operation_response)
+
+
+@allure.step("Check get operations summary response")
+def assert_get_operations_summary_response(
+        get_operations_summary_response: GetOperationsSummaryResponse
+) -> None:
+    logger.info("Check get operations summary response")
+
+    summary = get_operations_summary_response.summary
+    assert_is_true(summary.spent_amount >= 0, "spent amount")
+    assert_is_true(summary.received_amount >= 0, "received amount")
+    assert_is_true(summary.cashback_amount >= 0, "cashback amount")
+
+
+@allure.step("Check get operation receipt response")
+def assert_get_operation_receipt_response(
+        get_operation_receipt_response: GetOperationReceiptResponse
+) -> None:
+    logger.info("Check get operation receipt response")
+
+    receipt = get_operation_receipt_response.receipt
+    assert_is_true(bool(receipt.url), "receipt url")
+    assert_is_true(bool(receipt.document), "receipt document")
 
 @allure.step("Check make fee operation response")
 def assert_make_fee_operation_response(

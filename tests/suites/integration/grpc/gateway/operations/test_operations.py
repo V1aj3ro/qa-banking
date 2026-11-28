@@ -1,4 +1,5 @@
 import allure
+import grpc
 import pytest
 
 from contracts.services.gateway.operations.rpc_get_operation_pb2 import GetOperationRequest
@@ -23,10 +24,11 @@ from tests.assertions.grpc.operations import (
     assert_make_bill_payment_operation_response,
     assert_make_cash_withdrawal_operation_response,
     assert_get_operations_response,
-    assert_get_operation_response
+    assert_get_operation_response,
+    assert_get_operations_summary_response,
+    assert_get_operation_receipt_response
 )
 from tests.clients.grpc.gateway.operations.client import OperationsGatewayGRPCTestClient
-from tests.fixtures.grpc.gateway.accounts.fixtures import function_credit_card_grpc_account
 from tests.fixtures.grpc.gateway.accounts.schema import (
     DepositAccountGRPCFixture,
     CreditCardAccountGRPCFixture,
@@ -34,6 +36,7 @@ from tests.fixtures.grpc.gateway.accounts.schema import (
 from tests.fixtures.grpc.gateway.cards.schema import VirtualCardGRPCFixture
 from tests.fixtures.grpc.gateway.operations.schema import FeeOperationGRPCFixture
 from tests.tools.allure import AllureTag, AllureEpic, AllureFeature, AllureStory
+from tests.tools.wait import wait_for_grpc_call
 
 
 @pytest.mark.gateway
@@ -69,6 +72,8 @@ class TestOperationsGRPC:
         request = GetOperationsSummaryRequest(account_id=function_credit_card_grpc_account.id)
         response = operations_gateway_grpc_test_client.get_operations_summary_api(request)
 
+        assert_get_operations_summary_response(response)
+
 
     @allure.story(AllureStory.GET_OPERATION_RECEIPT)
     @allure.title("[gRPC] Get operation receipt")
@@ -80,7 +85,13 @@ class TestOperationsGRPC:
             operations_gateway_grpc_test_client: OperationsGatewayGRPCTestClient
     ):
         request = GetOperationReceiptRequest(operation_id = function_fee_grpc_operation.id)
-        response = operations_gateway_grpc_test_client.get_operation_receipt_api(request)
+        response = wait_for_grpc_call(
+            lambda: operations_gateway_grpc_test_client.get_operation_receipt_api(request),
+            retry_codes=(grpc.StatusCode.INTERNAL,),
+            description="operation receipt",
+        )
+
+        assert_get_operation_receipt_response(response)
 
 
     @allure.story(AllureStory.GET_OPERATION)
